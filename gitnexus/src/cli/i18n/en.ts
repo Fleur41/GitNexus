@@ -171,6 +171,8 @@ export const en = {
   'serve.portInUse':
     '\nFailed to start GitNexus server:\n  {{message}}\n\n  Port {{port}} is already in use. Either:\n    1. Stop the other process using port {{port}}\n    2. Use a different port: gitnexus serve --port 4748\n',
   'serve.startFailed': '\nFailed to start GitNexus server:\n  {{message}}\n',
+  'serve.invalidPort':
+    '\nInvalid --port value: "{{port}}". Must be an integer between 1 and 65535.\n',
   'doctor.title': 'GitNexus Doctor',
   'doctor.runtime': 'Runtime',
   'doctor.capabilities': 'Capabilities',

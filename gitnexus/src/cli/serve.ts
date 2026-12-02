@@ -1,7 +1,24 @@
 import { createServer } from '../server/api.js';
 import { logger, flushLoggerSync } from '../core/logger.js';
 import { cliErrorKey } from './cli-message.js';
+import { IntegerOptionError, parseIntegerOption } from './int-option.js';
 import { isWalCorruptionError, WAL_RECOVERY_SUGGESTION } from '../core/lbug/lbug-config.js';
+
+const MAX_TCP_PORT = 65535;
+
+/**
+ * Parse `serve --port`. Rejects `0` (the OS would pick a random port while
+ * the banner still printed `:0`), non-integers such as `abc`, `48a`, `1.5`,
+ * and values above 65535, so a bad flag fails here naming `--port` instead
+ * of later inside `listen()` with Node's ERR_SOCKET_BAD_PORT.
+ */
+export function parseServePort(value: string): number {
+  const port = parseIntegerOption(value, '--port', { minimum: 1 });
+  if (port > MAX_TCP_PORT) {
+    throw new IntegerOptionError('--port', 1, `--port must be at most ${MAX_TCP_PORT}`);
+  }
+  return port;
+}
 
 // Catch anything that would cause a silent exit. Pino v10's default
 // destination is `sync: false` (SonicBoom buffered) — call
@@ -26,7 +43,16 @@ process.on('unhandledRejection', (reason) => {
 });
 
 export const serveCommand = async (options?: { port?: string; host?: string }) => {
-  const port = Number(options?.port ?? 4747);
+  const rawPort = options?.port ?? '4747';
+  let port: number;
+  try {
+    port = parseServePort(rawPort);
+  } catch (error) {
+    if (!(error instanceof IntegerOptionError)) throw error;
+    cliErrorKey('serve.invalidPort', { port: rawPort }, { flag: '--port', value: rawPort });
+    process.exitCode = 1;
+    return;
+  }
   // Default to 'localhost' so the OS decides whether to bind to 127.0.0.1 or
   // ::1 based on system configuration, avoiding spurious CORS errors when the
   // hosted frontend at gitnexus.vercel.app connects to localhost.

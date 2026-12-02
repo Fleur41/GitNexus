@@ -157,6 +157,7 @@ export const zhCN = {
   'serve.portInUse':
     '\nGitNexus 服务器启动失败：\n  {{message}}\n\n  端口 {{port}} 已被占用。可选择：\n    1. 停止占用端口 {{port}} 的其他进程\n    2. 使用其他端口：gitnexus serve --port 4748\n',
   'serve.startFailed': '\nGitNexus 服务器启动失败：\n  {{message}}\n',
+  'serve.invalidPort': '\n无效的 --port 值："{{port}}"。必须是 1 到 65535 之间的整数。\n',
   'doctor.title': 'GitNexus 诊断',
   'doctor.runtime': '运行时',
   'doctor.capabilities': '能力',
